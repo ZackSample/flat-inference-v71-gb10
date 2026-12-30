@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+tensorfold-v71/
+paper/
+results/*.log
+cuda/*.fatbin
+bench/bench_v71_cuda
+bench/profile_v71_breakdown*
+*release_kit*
+*.bank

@@ -1,0 +1,39 @@
+diff --git a/zig/build/cuda_kernels.zig b/zig/build/cuda_kernels.zig
+index 85e64d3..5146826 100644
+--- a/zig/build/cuda_kernels.zig
++++ b/zig/build/cuda_kernels.zig
+@@ -197,6 +197,11 @@ pub const kernels = [_]Kernel{
+     .{ .name = "idol", .flags = glue }, // ours: Idol's denoiser glue and its fp16 head-64 attention
+     .{ .name = "idol_decoder", .flags = glue }, // ours: Idol's decoders' stem, to_kv, head norms and attention
+     .{ .name = "inkling2_attn", .src = "inkling2/attention", .flags = &.{"-O3"} }, // ours: Inkling 2's relative-bias attention
++    .{ .name = "inkling2_treekv", .src = "inkling2/treekv_v2", .flags = &.{"-O3"} }, // V2 Certified Dyadic Tree-KV for Inkling-2 global layers
++    .{ .name = "glm_treekv", .flags = &.{"-O3"} }, // V2 Certified Dyadic Box Indexer for GLM-5.3-Flash DSA layers
++    .{ .name = "qwen35_treekv", .flags = &.{"-O3"} }, // V2 Certified Dyadic Tree-KV for Qwen3.5/3.8 full_attention layers
++    .{ .name = "qwen35_kvv3", .flags = &.{"-O3"} }, // V3 Whitened-SVD INT8 + MGF + HT-SNIS KV for Qwen3.5/3.8 full_attention layers
++    .{ .name = "qwen35_v71", .flags = &.{"-O3"} }, // Flat Inference v7.1 (H32 bit-plane + PCA pages + 64b systematic PPS HT) for Qwen3.5/3.8
+     .{ .name = "inkling2_pattn", .src = "inkling2/prompt_attention", .flags = &.{"-O3"} }, // ours: Inkling 2's global-layer prompt attention
+     .{ .name = "inkling2_ops", .src = "inkling2/ops", .flags = glue }, // ours: Inkling 2's residual mix, convs, router
+     .{ .name = "inkling2_rows", .src = "inkling2/rows", .flags = glue }, // ours: Inkling 2's router row dots on prompt rows
+diff --git a/zig/src/cuda/kernels.zig b/zig/src/cuda/kernels.zig
+index 0b16c9b..3cf5900 100644
+--- a/zig/src/cuda/kernels.zig
++++ b/zig/src/cuda/kernels.zig
+@@ -108,6 +108,10 @@ pub const modelopt_pack: []const u8 = if (available) &Blob("fatbin_modelopt_pack
+ pub const glm_glue: []const u8 = if (available) &Blob("fatbin_glm_glue").bytes else &.{};
+ pub const glm_ops: []const u8 = if (available) &Blob("fatbin_glm_ops").bytes else &.{};
+ pub const glm_index: []const u8 = if (available) &Blob("fatbin_glm_index").bytes else &.{};
++pub const glm_treekv: []const u8 = if (available) &Blob("fatbin_glm_treekv").bytes else &.{};
++pub const qwen35_treekv: []const u8 = if (available) &Blob("fatbin_qwen35_treekv").bytes else &.{};
++pub const qwen35_kvv3: []const u8 = if (available) &Blob("fatbin_qwen35_kvv3").bytes else &.{};
++pub const qwen35_v71: []const u8 = if (available) &Blob("fatbin_qwen35_v71").bytes else &.{};
+ pub const hy4_indexpool: []const u8 = if (available) &Blob("fatbin_hy4_indexpool").bytes else &.{};
+ pub const affine_experts: []const u8 = if (available) &Blob("fatbin_affine_experts").bytes else &.{};
+ pub const hy4_index_recall: []const u8 = if (available) &Blob("fatbin_hy4_index_recall").bytes else &.{};
+@@ -123,6 +127,7 @@ pub const minimax_m3_attn: []const u8 = if (available) &Blob("fatbin_minimax_m3_
+ pub const idol: []const u8 = if (available) &Blob("fatbin_idol").bytes else &.{};
+ pub const idol_decoder: []const u8 = if (available) &Blob("fatbin_idol_decoder").bytes else &.{};
+ pub const inkling2_attn: []const u8 = if (available) &Blob("fatbin_inkling2_attn").bytes else &.{};
++pub const inkling2_treekv: []const u8 = if (available) &Blob("fatbin_inkling2_treekv").bytes else &.{};
+ pub const inkling2_pattn: []const u8 = if (available) &Blob("fatbin_inkling2_pattn").bytes else &.{};
+ pub const inkling2_ops: []const u8 = if (available) &Blob("fatbin_inkling2_ops").bytes else &.{};
+ pub const ernie5_5_head: []const u8 = if (available) &Blob("fatbin_ernie5_5_head").bytes else &.{};

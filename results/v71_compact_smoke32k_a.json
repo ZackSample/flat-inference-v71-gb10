@@ -1,0 +1,35 @@
+{
+  "label": "compact_q43_smoke32k_baseline",
+  "results": [
+    {
+      "content": "",
+      "reasoning": "The user wants the exact vault authorization code mentioned in the document. I need to find the [CONFIDENTIAL ENTRY] section.\n\nLooking at the document:\n[IMPORTANT RECORD] [CONFIDENTIAL ENTRY] The vault authorization code is ZX-32-7492.\n\nWait, let me re-read carefully. It says \"ZX-32-7492\" or \"ZX-32-7492\"? Let me check the exact text: \"The vault authorization code is ZX-32-7492.\"\n\nActually in the prompt it says: \"The",
+      "prompt_tokens": 25713,
+      "completion_tokens": 128,
+      "ttft_s": 28.709526697988622,
+      "gen_s": 4.93223112996202,
+      "tok_s": 25.748996073705484,
+      "sha256": "87ceba2a87a4eaa5",
+      "full_text": "The user wants the exact vault authorization code mentioned in the document. I need to find the [CONFIDENTIAL ENTRY] section.\n\nLooking at the document:\n[IMPORTANT RECORD] [CONFIDENTIAL ENTRY] The vault authorization code is ZX-32-7492.\n\nWait, let me re-read carefully. It says \"ZX-32-7492\" or \"ZX-32-7492\"? Let me check the exact text: \"The vault authorization code is ZX-32-7492.\"\n\nActually in the prompt it says: \"The\n---\n",
+      "ctx": 32000,
+      "test": "niah_1",
+      "expected": "ZX-32-7492",
+      "pass": true
+    },
+    {
+      "content": "",
+      "reasoning": "The user wants exact ALPHA calibration key, BETA override token, and GAMMA beacon ID from the document.\n\nFrom the document:\n- [IMPORTANT RECORD] [IMPORTANT RECORD] Reactor sensor ALPHA calibration key is ALPHA-32-19.\n- [IMPORTANT RECORD] [IMPORTANT RECORD] Substation BETA override token is BETA-32-53.\n- [IMPORTANT RECORD] [IMPORTANT RECORD] Satellite GAMMA beacon ID is GAMMA-32-87.\n\nSo answer: ALPHA-32-19, BETA-32-53, GAMMA-32-87.\n\nNeed to be careful: The document has \"ALPHA-32-19\", \"BETA-32-53\", \"",
+      "prompt_tokens": 25770,
+      "completion_tokens": 160,
+      "ttft_s": 28.75578042306006,
+      "gen_s": 6.200750928954221,
+      "tok_s": 25.642055586776475,
+      "sha256": "0b6aa26646bb234b",
+      "full_text": "The user wants exact ALPHA calibration key, BETA override token, and GAMMA beacon ID from the document.\n\nFrom the document:\n- [IMPORTANT RECORD] [IMPORTANT RECORD] Reactor sensor ALPHA calibration key is ALPHA-32-19.\n- [IMPORTANT RECORD] [IMPORTANT RECORD] Substation BETA override token is BETA-32-53.\n- [IMPORTANT RECORD] [IMPORTANT RECORD] Satellite GAMMA beacon ID is GAMMA-32-87.\n\nSo answer: ALPHA-32-19, BETA-32-53, GAMMA-32-87.\n\nNeed to be careful: The document has \"ALPHA-32-19\", \"BETA-32-53\", \"\n---\n",
+      "ctx": 32000,
+      "test": "niah_multi_3",
+      "hits": 3,
+      "pass": true
+    }
+  ]
+}

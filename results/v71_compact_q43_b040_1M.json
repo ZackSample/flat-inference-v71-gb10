@@ -1,0 +1,35 @@
+{
+  "label": "v71_compact_q43_b040_1M_bankreload",
+  "results": [
+    {
+      "content": "",
+      "reasoning": "The user asks for the exact vault authorization code mentioned in the document. I need to find the [IMPORTANT RECORD] [CONFIDENTIAL ENTRY] section.\n\nFrom the document:\n[IMPORTANT RECORD] [CONFIDENTIAL ENTRY] The vault authorization code is ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX",
+      "prompt_tokens": 818382,
+      "completion_tokens": 128,
+      "ttft_s": 1403.3932035840116,
+      "gen_s": 5.777329083997756,
+      "tok_s": 21.982476357763478,
+      "sha256": "5631d35144bf823e",
+      "full_text": "The user asks for the exact vault authorization code mentioned in the document. I need to find the [IMPORTANT RECORD] [CONFIDENTIAL ENTRY] section.\n\nFrom the document:\n[IMPORTANT RECORD] [CONFIDENTIAL ENTRY] The vault authorization code is ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX-ZX\n---\n",
+      "ctx": 1024000,
+      "test": "niah_1",
+      "expected": "ZX-1024-7492",
+      "pass": false
+    },
+    {
+      "content": "",
+      "reasoning": "The user wants me to find the exact ALPHA calibration key, BETA override token, and GAMMA beacon ID from the document.\n\nLet me search the document for these.\n\nI see:\n- [Section 00000] ... no\n- [Section 00001] ... no\n- [Section 00002] ... no\n- [Section 00003] ... no\n- [Section 00004] ... no\n- [Section 00005] ... no\n- [Section 00006] ... no\n- [Section 00007] ... no\n- [Section 00008] ... no\n- [Section 00009] ... no\n- [Section 00010] ... no\n- [Section 00011] ...",
+      "prompt_tokens": 818441,
+      "completion_tokens": 160,
+      "ttft_s": 1406.3435980048962,
+      "gen_s": 7.248322222032584,
+      "tok_s": 21.936110886004872,
+      "sha256": "cdabadc7876abe0c",
+      "full_text": "The user wants me to find the exact ALPHA calibration key, BETA override token, and GAMMA beacon ID from the document.\n\nLet me search the document for these.\n\nI see:\n- [Section 00000] ... no\n- [Section 00001] ... no\n- [Section 00002] ... no\n- [Section 00003] ... no\n- [Section 00004] ... no\n- [Section 00005] ... no\n- [Section 00006] ... no\n- [Section 00007] ... no\n- [Section 00008] ... no\n- [Section 00009] ... no\n- [Section 00010] ... no\n- [Section 00011] ...\n---\n",
+      "ctx": 1024000,
+      "test": "niah_multi_3",
+      "hits": 0,
+      "pass": false
+    }
+  ]
+}

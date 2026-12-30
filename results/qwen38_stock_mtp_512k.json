@@ -1,0 +1,30 @@
+{
+  "label": "stock_bf16_mtp_512k",
+  "results": [
+    {
+      "ctx": 680000,
+      "test": "niah_single_20",
+      "pass": true,
+      "content": "COBALT-680-7492\n\nThe document details quarterly logistics reviews focusing on coastal freight routing, customs clearance, and pallet consolidation to minimize empty-mile transport while ensuring cold-chain compliance on refrigerated rail corridors. Concurrently, regional grid operators evaluate battery energy storage dispatch curves during shoulder-season wind ramps. Sub-second frequency response telemetry confirms clean droop tracking across inverter clusters, preventing transformer tap-changer hunting and ensuring stable grid performance during variable renewable energy generation",
+      "reasoning": "",
+      "prompt_tokens": 491296,
+      "completion_tokens": 96,
+      "ttft_s": 964.5215866420185,
+      "gen_s": 10.4470958490856,
+      "tok_s": 9.093436240303571
+    },
+    {
+      "ctx": 680000,
+      "test": "niah_multi_3",
+      "hits": 3,
+      "pass": true,
+      "content": "ALPHA-680-19, BETA-680-53, GAMMA-680-87",
+      "reasoning": "",
+      "prompt_tokens": 491319,
+      "completion_tokens": 30,
+      "ttft_s": 963.1774134909501,
+      "gen_s": 3.1152434760006145,
+      "tok_s": 9.309063713129266
+    }
+  ]
+}

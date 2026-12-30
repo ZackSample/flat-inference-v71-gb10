@@ -1,0 +1,35 @@
+{
+  "label": "v71_compact_q43_b040_512k",
+  "results": [
+    {
+      "content": "",
+      "reasoning": "The user wants the exact vault authorization code mentioned in the document. I need to find the [CONFIDENTIAL vault authorization code] or similar. Looking at the document, there's a section:\n\n[Section 00000] ... \n\n[CONFIDENTIAL vault authorization code] ZX-512-9A7B-Q4R8-T6M2-P9X3-K5N1-V8L4-D7F2-R3W6-H0J5-C8G1-B4N7-X2M9-",
+      "prompt_tokens": 409264,
+      "completion_tokens": 128,
+      "ttft_s": 629.345120457001,
+      "gen_s": 5.417735862080008,
+      "tok_s": 23.441526725011183,
+      "sha256": "98a5609fd0fa7e3b",
+      "full_text": "The user wants the exact vault authorization code mentioned in the document. I need to find the [CONFIDENTIAL vault authorization code] or similar. Looking at the document, there's a section:\n\n[Section 00000] ... \n\n[CONFIDENTIAL vault authorization code] ZX-512-9A7B-Q4R8-T6M2-P9X3-K5N1-V8L4-D7F2-R3W6-H0J5-C8G1-B4N7-X2M9-\n---\n",
+      "ctx": 512000,
+      "test": "niah_1",
+      "expected": "ZX-512-7492",
+      "pass": false
+    },
+    {
+      "content": "",
+      "reasoning": "The user wants exact ALPHA calibration key, BETA override token, and GAMMA beacon ID from the document.\n\nI need to find:\n- ALPHA calibration key: \"ALPHA-512-19\" from [IMPORTANT RECORD] [IMPORTANT RECORD] Substation ALPHA calibration key is ALPHA-512-19.\n- BETA override token: \"BETA-512-19\"? Let's check. The document has \"[IMPORTANT RECORD] [IMPORTANT RECORD] Substation BETA override token is BETA-512-19.\" Wait, let me search.\n\nFrom the document:\n\"[IMPORTANT RECORD] [IMPORTANT RECORD] Substation ALPHA calibration key is ALPHA-512-19.\"",
+      "prompt_tokens": 409321,
+      "completion_tokens": 160,
+      "ttft_s": 629.9339738939889,
+      "gen_s": 6.807204931974411,
+      "tok_s": 23.35760441898177,
+      "sha256": "23095ad81b6f4ed3",
+      "full_text": "The user wants exact ALPHA calibration key, BETA override token, and GAMMA beacon ID from the document.\n\nI need to find:\n- ALPHA calibration key: \"ALPHA-512-19\" from [IMPORTANT RECORD] [IMPORTANT RECORD] Substation ALPHA calibration key is ALPHA-512-19.\n- BETA override token: \"BETA-512-19\"? Let's check. The document has \"[IMPORTANT RECORD] [IMPORTANT RECORD] Substation BETA override token is BETA-512-19.\" Wait, let me search.\n\nFrom the document:\n\"[IMPORTANT RECORD] [IMPORTANT RECORD] Substation ALPHA calibration key is ALPHA-512-19.\"\n---\n",
+      "ctx": 512000,
+      "test": "niah_multi_3",
+      "hits": 1,
+      "pass": false
+    }
+  ]
+}

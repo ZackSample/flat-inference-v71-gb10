@@ -1,0 +1,30 @@
+{
+  "label": "v71_fast_planes_b040_dflash2_128k",
+  "results": [
+    {
+      "ctx": 128000,
+      "test": "niah_single_20",
+      "pass": true,
+      "content": "",
+      "reasoning": "The user wants the exact secret vault authorization code first, then a concise 80-word technical summary of the document's logistics and grid sections.\n\nThe secret vault authorization code is in the IMPORTANT RECORD: COBALT-128-7492.\n\nNow I need to write an 80-word technical summary of the document's logistics and grid sections. The document repeats six sections: logistics review, municipal water engineering, botanical archive, regional grid operators, acoustic researchers, geological survey. The user specifically asks for logistics and grid sections.\n\nLogistics section:",
+      "prompt_tokens": 102406,
+      "completion_tokens": 128,
+      "ttft_s": 95.78215416392777,
+      "gen_s": 3.4206365280551836,
+      "tok_s": 37.12759276186715
+    },
+    {
+      "ctx": 128000,
+      "test": "niah_multi_3",
+      "hits": 3,
+      "pass": true,
+      "content": "",
+      "reasoning": "The user wants exact ALPHA calibration key, BETA override token, and GAMMA beacon ID from the document. I can read them directly from the IMPORTANT RECORD sections.\n\nALPHA: \"Reactor sensor ALPHA calibration key is ALPHA-128-19.\"\nBETA: \"Substation BETA override token is BETA-128-53.\"\nGAMMA: \"Satellite GAMMA beacon ID is GAMMA-128-87.\"\n\nNeed answer concise",
+      "prompt_tokens": 102423,
+      "completion_tokens": 96,
+      "ttft_s": 95.93633815506473,
+      "gen_s": 2.559733414906077,
+      "tok_s": 37.1132397798877
+    }
+  ]
+}

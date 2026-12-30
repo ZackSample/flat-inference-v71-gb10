@@ -1,0 +1,277 @@
+diff --git a/zig/build/cuda_kernels.zig b/zig/build/cuda_kernels.zig
+index 85e64d3..868b94a 100644
+--- a/zig/build/cuda_kernels.zig
++++ b/zig/build/cuda_kernels.zig
+@@ -197,6 +197,8 @@ pub const kernels = [_]Kernel{
+     .{ .name = "idol", .flags = glue }, // ours: Idol's denoiser glue and its fp16 head-64 attention
+     .{ .name = "idol_decoder", .flags = glue }, // ours: Idol's decoders' stem, to_kv, head norms and attention
+     .{ .name = "inkling2_attn", .src = "inkling2/attention", .flags = &.{"-O3"} }, // ours: Inkling 2's relative-bias attention
++    .{ .name = "inkling2_flat_v71", .src = "inkling2/flat_v71", .flags = &.{"-O3"} }, // Flat Inference v7.1 H32 bit-planes + systematic PPS
++    .{ .name = "qwen35_v71", .flags = &.{"-O3"} }, // Flat Inference v7.1 H32 bit-planes + systematic PPS for Qwen3.5/3.8
+     .{ .name = "inkling2_pattn", .src = "inkling2/prompt_attention", .flags = &.{"-O3"} }, // ours: Inkling 2's global-layer prompt attention
+     .{ .name = "inkling2_ops", .src = "inkling2/ops", .flags = glue }, // ours: Inkling 2's residual mix, convs, router
+     .{ .name = "inkling2_rows", .src = "inkling2/rows", .flags = glue }, // ours: Inkling 2's router row dots on prompt rows
+diff --git a/zig/src/cuda/kernels.zig b/zig/src/cuda/kernels.zig
+index 0b16c9b..7622e44 100644
+--- a/zig/src/cuda/kernels.zig
++++ b/zig/src/cuda/kernels.zig
+@@ -123,6 +123,8 @@ pub const minimax_m3_attn: []const u8 = if (available) &Blob("fatbin_minimax_m3_
+ pub const idol: []const u8 = if (available) &Blob("fatbin_idol").bytes else &.{};
+ pub const idol_decoder: []const u8 = if (available) &Blob("fatbin_idol_decoder").bytes else &.{};
+ pub const inkling2_attn: []const u8 = if (available) &Blob("fatbin_inkling2_attn").bytes else &.{};
++pub const inkling2_flat_v71: []const u8 = if (available) &Blob("fatbin_inkling2_flat_v71").bytes else &.{};
++pub const qwen35_v71: []const u8 = if (available) &Blob("fatbin_qwen35_v71").bytes else &.{};
+ pub const inkling2_pattn: []const u8 = if (available) &Blob("fatbin_inkling2_pattn").bytes else &.{};
+ pub const inkling2_ops: []const u8 = if (available) &Blob("fatbin_inkling2_ops").bytes else &.{};
+ pub const ernie5_5_head: []const u8 = if (available) &Blob("fatbin_ernie5_5_head").bytes else &.{};
+diff --git a/zig/src/families/inkling2/loop.zig b/zig/src/families/inkling2/loop.zig
+index 711889a..d3537a2 100644
+--- a/zig/src/families/inkling2/loop.zig
++++ b/zig/src/families/inkling2/loop.zig
+@@ -25,6 +25,10 @@ pub const CacheLayout = struct {
+     bytes: u64,
+ 
+     pub fn init(c: *const config.Text, p: *const plan_.Plan, context: u32) !CacheLayout {
++        return initWithGlobalRing(c, p, context, context);
++    }
++
++    pub fn initWithGlobalRing(c: *const config.Text, p: *const plan_.Plan, context: u32, global_ring: u32) !CacheLayout {
+         if (context == 0 or context > c.max_context or p.n_visits != c.visitCount()) return error.BadLoopCache;
+         var out: CacheLayout = undefined;
+         out.n = p.n_visits;
+@@ -34,7 +38,7 @@ pub const CacheLayout = struct {
+             const layer = p.layers[visit.layer];
+             const rows: u32 = @intCast(@min(2048, context));
+             const tokens = if (layer.kind == .global)
+-                std.mem.alignForward(u32, context, 64)
++                std.mem.alignForward(u32, @min(context, global_ring), 64)
+             else
+                 std.mem.alignForward(u32, c.window + rows - 1, 64);
+             const kv = try std.math.mul(u64, tokens, 2 * @as(u64, layer.heads.kv * layer.heads.dim * 2));
+diff --git a/zig/src/families/inkling2/loop_engine.zig b/zig/src/families/inkling2/loop_engine.zig
+index a7e2120..fa52ff1 100644
+--- a/zig/src/families/inkling2/loop_engine.zig
++++ b/zig/src/families/inkling2/loop_engine.zig
+@@ -11,6 +11,7 @@ const loop_math = @import("loop_math_cuda.zig");
+ const round = @import("loop_round.zig");
+ const dspark = @import("dspark.zig");
+ const kept_state = @import("kept_state.zig");
++const flat_v71_ = @import("flat_v71.zig");
+ 
+ pub const prompt_rows: usize = 2048;
+ pub const window_rows: usize = 16;
+@@ -27,6 +28,7 @@ pub const Kernels = struct {
+     tfq3: ?cuda.tfq3.Kernels = null,
+     tfq5: ?cuda.tfq5.Kernels = null,
+     draft: ?dspark.Kernels = null,
++    v71: ?flat_v71_.Kernels = null,
+     pub fn load(ctx: *const cuda.Context) !Kernels {
+         return loadWith(ctx, false, false, 0, 0, 0);
+     }
+@@ -59,6 +61,11 @@ pub const Kernels = struct {
+             try tk.reserveMoe(256 * topk * expert_inter);
+             tfq5 = tk;
+         }
++        var v71: ?flat_v71_.Kernels = null;
++        errdefer if (v71) |*v| v.unload();
++        if (flat_v71_.Config.fromEnv().enabled) {
++            v71 = try flat_v71_.Kernels.load(d);
++        }
+         return .{
+             .glue = glue,
+             .attn = attn,
+@@ -68,9 +75,11 @@ pub const Kernels = struct {
+             .draws = try cuda.sample.Draws.resolve(sample_mod),
+             .tfq3 = tfq3,
+             .tfq5 = tfq5,
++            .v71 = v71,
+         };
+     }
+     pub fn deinit(k: *Kernels) void {
++        if (k.v71) |*v| v.unload();
+         if (k.tfq5) |*tk| tk.unload();
+         if (k.tfq3) |*tk| tk.unload();
+         k.sample_mod.unload();
+@@ -164,6 +173,7 @@ pub const Model = struct {
+     feature_parts: [max_slots]FeaturePart = undefined,
+     feature_count: usize = 0,
+     graphs: @import("loop_graphs.zig").Graphs = .{},
++    v71: ?flat_v71_.State = null,
+ 
+     /// Bytes between two slots' caches in `caches`.
+     pub fn stride(m: *const Model) usize {
+@@ -251,6 +261,7 @@ pub const Model = struct {
+         }
+         @memcpy(m.slots[old..n], fresh[0..made]);
+         m.n_slots = n;
++        if (m.v71) |*v| try v.ensureSlots(s, n);
+     }
+ 
+     /// Startup, before any stream runs: frees every slot, so the next grow allocates the final arena alone.
+@@ -261,6 +272,7 @@ pub const Model = struct {
+         for (m.slots[0..m.n_slots]) |*x| freeSlot(x);
+         m.caches.free();
+         m.n_slots = 0;
++        if (m.v71) |*v| v.dropSlots();
+     }
+ 
+     /// A slot's rewind sites (its cache at `base`) into the table at `dst`.
+@@ -309,10 +321,13 @@ pub const Model = struct {
+     }
+ 
+     pub fn layerGeometry(m: *const Model, layer: u32) attention.Layer {
+-        return if (config.isGlobal(layer))
+-            attention.Layer.global(@intCast(m.context))
+-        else
+-            attention.Layer.sliding(m.w.c.text.window, @intCast(@min(prompt_rows, m.context)));
++        return if (config.isGlobal(layer)) blk: {
++            const cap: u32 = if (m.v71) |v|
++                (if (v.cfg.compact_ring) @min(@as(u32, @intCast(m.context)), flat_v71_.compact_ring_tokens) else @intCast(m.context))
++            else
++                @intCast(m.context);
++            break :blk attention.Layer.global(cap);
++        } else attention.Layer.sliding(m.w.c.text.window, @intCast(@min(prompt_rows, m.context)));
+     }
+ 
+     pub fn cacheOf(m: *const Model, visit: u32) attention.Cache {
+@@ -352,7 +367,12 @@ pub const Model = struct {
+     }
+ 
+     pub fn init(gpa: std.mem.Allocator, d: *const cuda.Driver, s: cuda.Stream, w: *const weights_.Weights, context: usize) !Model {
+-        const layout = try loop.CacheLayout.init(&w.c.text, &w.p, @intCast(context));
++        const v71_cfg = flat_v71_.Config.fromEnv();
++        const global_cap: u32 = if (v71_cfg.enabled and v71_cfg.compact_ring)
++            @min(@as(u32, @intCast(context)), flat_v71_.compact_ring_tokens)
++        else
++            @intCast(context);
++        const layout = try loop.CacheLayout.initWithGlobalRing(&w.c.text, &w.p, @intCast(context), global_cap);
+         var m: Model = .{
+             .gpa = gpa,
+             .d = d,
+@@ -361,6 +381,10 @@ pub const Model = struct {
+             .layout = layout,
+         };
+         errdefer m.deinitBuffers();
++        if (v71_cfg.enabled) {
++            m.v71 = try flat_v71_.State.init(d, &w.c.text, &w.p, context, v71_cfg);
++        }
++        errdefer if (m.v71) |*v| v.deinit();
+         const c = w.c.text;
+         const h: usize = c.hidden;
+         const q: usize = @as(usize, c.global.q) * c.global.dim;
+@@ -368,7 +392,7 @@ pub const Model = struct {
+         const rows = prompt_rows;
+         const rel_rows = rows * c.global.q * attention.extent;
+         const local = attention.Layer.sliding(c.window, @intCast(@min(prompt_rows, context)));
+-        const global = attention.Layer.global(@intCast(context));
++        const global = attention.Layer.global(global_cap);
+         const local_slots = attention.slotsFor(local, context);
+         const global_slots = attention.slotsFor(global, context);
+         const part_slots = @max(rows * c.local.q * local_slots, rows * c.global.q * global_slots);
+@@ -439,6 +463,7 @@ pub const Model = struct {
+         m.graphs.deinit(m.gpa);
+         m.clearDFlashTaps();
+         m.clearTaps();
++        if (m.v71) |*v| v.deinit();
+         m.deinitBuffers();
+         for (m.slots[0..m.n_slots]) |*slot| freeSlot(slot);
+         if (m.n_slots > 0) m.caches.free();
+@@ -447,6 +472,7 @@ pub const Model = struct {
+ 
+     pub fn reset(m: *const Model, s: cuda.Stream) !void {
+         try m.zeros(s, m.slotBase() + m.layout.at(0).conv_offset, m.layout.bytes - m.layout.at(0).conv_offset);
++        if (m.v71) |*v| try v.resetSlot(s, m.slot);
+     }
+ 
+     pub fn rewind(m: *const Model, k: *const Kernels, s: cuda.Stream, kept: usize) !void {
+diff --git a/zig/src/families/inkling2/loop_round.zig b/zig/src/families/inkling2/loop_round.zig
+index cfaf343..311fb6c 100644
+--- a/zig/src/families/inkling2/loop_round.zig
++++ b/zig/src/families/inkling2/loop_round.zig
+@@ -142,6 +142,26 @@ fn prepare(m: *Model, s: cuda.Stream, chains: []const Chain, head0: usize, heads
+     try m.upload(s, m.s.seg_of, std.mem.sliceAsBytes(seg_of[0..rows]));
+     try m.upload(s, m.s.segs, std.mem.sliceAsBytes(segs[0..chains.len]));
+     try m.upload(s, m.s.tiles, std.mem.sliceAsBytes(tiles[0 .. groups.len * 2 * max_tiles]));
++    if (rows <= 64) {
++        if (m.v71) |*v71| {
++            if (k.v71) |*vk| {
++                const keep_slot_v71 = m.slot;
++                defer m.slot = keep_slot_v71;
++                m.slot = 0;
++                for (m.w.p.visits[0..m.w.p.n_visits]) |visit| {
++                    if (m.w.p.at(visit.layer).kind != .global) continue;
++                    const gidx = v71.globalIndex(visit.cache_slot).?;
++                    const cache = m.cacheOf(visit.cache_slot);
++                    const ring = m.layerGeometry(visit.layer).ring;
++                    for (parts[0..chains.len]) |part| {
++                        const slot_kc = cache.k + part.slot * m.stride();
++                        const slot_vc = cache.v + part.slot * m.stride();
++                        try v71.ensureArchived(vk, s, part.slot, gidx, slot_kc, slot_vc, ring, part.p0, part.p0, false);
++                    }
++                }
++            }
++        }
++    }
+     return .{ .parts = parts, .groups = group_buf, .streams = chains.len, .n_groups = groups.len, .rows = rows };
+ }
+ 
+@@ -263,6 +283,59 @@ pub fn launches(m: *Model, k: *const Kernels, s: cuda.Stream, f: *const Frame, h
+             const rel_prepared = m.s.rel_prepared + r0 * rel_width * 2;
+             try attention.prep(&k.attn, s, r, geometry, prep, .{ m.s.q_raw + r0 * q_width * 2, m.s.k_conv + r0 * kv_width * 2, m.s.v_conv + r0 * kv_width * 2, m.s.rel_raw + r0 * rel_width * 2 }, .{ lw.attn.q_scale, lw.attn.rel_scale }, q_prepared, rel_prepared, cache);
+             try attention.relTable(&k.attn, s, r, rel_prepared, lw.attn.rel_proj, m.s.rel_table);
++            if (dynamic) {
++                if (m.v71) |*v71| {
++                    if (k.v71) |*vk| {
++                        const gidx = v71.globalIndex(visit.cache_slot).?;
++                        const g_parts = ps[g.first .. g.first + g.n];
++                        const is_prefill = g.rows > 64;
++                        if (is_prefill) {
++                            for (g_parts) |part| {
++                                if (part.p0 == 0) {
++                                    const slot_kc = cache.k + part.slot * m.stride();
++                                    const slot_vc = cache.v + part.slot * m.stride();
++                                    try v71.ensureArchived(vk, s, part.slot, gidx, slot_kc, slot_vc, geometry.ring, 0, 0, true);
++                                }
++                                try v71.accumPrefillQ(vk, s, part.slot, gidx, m.s.q_prepared + part.row0 * q_width * 2, part.n);
++                            }
++                        }
++                        var use_v71 = !is_prefill;
++                        if (is_prefill and v71.cfg.compact_ring) {
++                            for (g_parts) |part| {
++                                if (v71.slots[part.slot].arenas[gidx].meta.A > 0) {
++                                    use_v71 = true;
++                                    break;
++                                }
++                            }
++                        }
++                        if (use_v71) {
++                            for (g_parts) |part| {
++                                const slot_kc = cache.k + part.slot * m.stride();
++                                const slot_vc = cache.v + part.slot * m.stride();
++                                const rel_off = (part.row0 - g.row0) * layer.heads.q * attention.extent * 2;
++                                try v71.attendStream(
++                                    vk, s, part.slot, gidx, @intCast(part.n),
++                                    m.s.pos + part.row0 * 4, m.s.q_prepared + part.row0 * q_width * 2,
++                                    slot_kc, slot_vc, geometry.ring, m.s.rel_table + rel_off,
++                                    m.s.sink + part.row0 * layer.heads.q * 2,
++                                    m.s.gate + part.row0 * q_width * 2,
++                                    m.s.attn_heads + part.row0 * q_width * 2,
++                                );
++                            }
++                        } else {
++                            try attention.attend(&k.attn, s, r, geometry, stride, part_capacity, q_prepared, cache, m.s.rel_table, m.s.part_o, m.s.part_ml, m.s.sink + r0 * layer.heads.q * 2, m.s.gate + r0 * q_width * 2, m.s.attn_heads + r0 * q_width * 2);
++                        }
++                        if (is_prefill) {
++                            for (g_parts) |part| {
++                                const slot_kc = cache.k + part.slot * m.stride();
++                                const slot_vc = cache.v + part.slot * m.stride();
++                                try v71.ensureArchived(vk, s, part.slot, gidx, slot_kc, slot_vc, geometry.ring, part.p0, part.p0 + part.n - 1, true);
++                            }
++                        }
++                        continue;
++                    }
++                }
++            }
+             try attention.attend(&k.attn, s, r, geometry, stride, part_capacity, q_prepared, cache, m.s.rel_table, m.s.part_o, m.s.part_ml, m.s.sink + r0 * layer.heads.q * 2, m.s.gate + r0 * q_width * 2, m.s.attn_heads + r0 * q_width * 2);
+         }
+         try ops.rowdot(&k.glue, s, m.s.attn_heads, lw.attn.wo, m.s.attn_out, rows, h, q_width, true, false);

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flat-v71"
+version = "0.7.1"
+description = "Flat Inference v7.1 Reference & Verification Suite (Query-Whitened PCA Pages, Convex Page Opening, Exact 64-bit Integer-Ticket PPS HT Sampler, H32 Sketch-Residual Bit-Planes)"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
