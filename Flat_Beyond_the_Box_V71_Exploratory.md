@@ -1,13 +1,13 @@
-# Flat Beyond the Box: Independent Dual-Spark Audit of Flat Inference v7.1 and Overnight Frontiers
+# Flat Beyond the Box: Independent Dual-Spark Audit of Flat Inference v7.1 and Systems Frontiers
 
 **4-Generation Comparison (Stock vs. V2 vs. V3 vs. V7.1), True Native 1M Context, 512K 27B Speculative MTP, Instant NVMe KV Reload, and Top-1 Margin Stability on NVIDIA GB10**
 
 **Zack Sample** (`@ZackSample` · [samsoft.gg](https://samsoft.gg))  
-*Code & Raw Benchmarks (staged locally, ready to publish):* [github.com/ZackSample/flat-inference-v71-gb10](https://github.com/ZackSample/flat-inference-v71-gb10) *(Prior Baselines: [certified-treekv-v2](https://github.com/ZackSample/certified-treekv-v2) · [certified-kv-v3](https://github.com/ZackSample/certified-kv-v3))*
+*Code & Raw Benchmarks:* [github.com/ZackSample/flat-inference-v71-gb10](https://github.com/ZackSample/flat-inference-v71-gb10) *(Prior Baselines: [certified-treekv-v2](https://github.com/ZackSample/certified-treekv-v2) · [certified-kv-v3](https://github.com/ZackSample/certified-kv-v3))*
 
 > [!NOTE]
 > **Attribution, Lineage & Credits**
-> This research lineage builds on **Flat Inference (v1)**, originally authored by **Parzival** (**`@whyarethis`**, [project89.org](https://project89.org)). Across our three-paper empirical series, we have independently implemented and benchmarked three successive mathematical formulations authored by **Stéphane Fourdrinier** (**`@SFourdrinier`**, [heartstudio.ai](https://heartstudio.ai)): Paper #01 (*Thinking Inside the Box*, labeled **V2**) implemented his **v3** certified dyadic bounding-box revision; Paper #02 (*Breaking Out of the Box*, labeled **V3**) implemented his **v6** query-whitened SVD + Horvitz-Thompson SNIS formulation; and this exploratory Paper #03 (**V7.1**) independently implements and stress-tests his **Zenodo Flat Inference v7.1** paper (`DOI: 10.5281/zenodo.25772344`). Because Paper #1's companion repository (`github.com/sfourdrinier/flat-inference`) was still private at audit time, every Python/NumPy theorem test, SM 12.1 CUDA kernel, Zig TensorFold integration, and overnight frontier experiment reported here is a **clean-room independent implementation and live silicon audit** on two NVIDIA DGX Spark (GB10, SM 12.1) nodes.
+> This research lineage builds on **Flat Inference (v1)**, originally authored by **Parzival** (**`@whyarethis`**, [project89.org](https://project89.org)). Across our three-paper empirical series, we have independently implemented and benchmarked three successive mathematical formulations authored by **Stéphane Fourdrinier** (**`@SFourdrinier`**, [heartstudio.ai](https://heartstudio.ai)): Paper #01 (*Thinking Inside the Box*, labeled **V2**) implemented his **v3** certified dyadic bounding-box revision; Paper #02 (*Breaking Out of the Box*, labeled **V3**) implemented his **v6** query-whitened SVD + Horvitz-Thompson SNIS formulation; and this exploratory Paper #03 (**V7.1**) independently implements and stress-tests his **Zenodo Flat Inference v7.1** paper (`DOI: 10.5281/zenodo.25772344`). Because Paper #1's companion repository (`github.com/sfourdrinier/flat-inference`) was still private at audit time, every Python/NumPy theorem test, SM 12.1 CUDA kernel, Zig TensorFold integration, and systems frontier experiment reported here is a **clean-room independent implementation and live silicon audit** on two NVIDIA DGX Spark (GB10, SM 12.1) nodes.
 
 ---
 
@@ -15,7 +15,7 @@
 
 Across our prior dual-Spark studies, **V2** (*Thinking Inside the Box*, Fourdrinier v3) compressed 1M-context Inkling-2-Mini into `32.3 GiB` VRAM while hitting `D=256` box-bloat and speculative limits, and **V3** (*Breaking Out of the Box*, Fourdrinier v6) achieved `100%` bit-exact recall on Qwen3.8-27B via query-whitened SVD + HT-SNIS while still retaining a full BF16 cold KV cache. **Flat Inference v7.1** (Fourdrinier, Zenodo `DOI: 10.5281/zenodo.25772344`) unifies sub-linear KV routing with compressed quantized KV storage: pairing **biorthogonal query-whitened SVD** and **recursive balanced PCA page ordering** with **exact convex greedy page opening (`cap34=0`)**, **64-bit integer-ticket systematic PPS Horvitz-Thompson sampling (zero duplicates, exact $|\mathcal{S}| = R_*$)**, and **32-dimensional Hadamard (`H32`) bit-plane KV storage (`planes`: 4-bit base + 4-bit fine)** that achieves `16×` lower needle RMSE than uniform 4-bit (`full_q4`) at equal memory traffic.
 
-We perform a clean-room SM 12.1 CUDA/TensorFold implementation (`17/17` `pytest` theorem checks passing; `0` register spills on hot decode kernels; `0` PPS duplicates) and run the first **4-generation (Stock vs. V2 vs. V3 vs. V7.1)** live audit across **Inkling-2-Mini-Derisked (`NoPE, D=128`)**, **nvidia/Qwen3.8-27B-NVFP4 (`pRoPE=0.25, D=256, G=6`)**, and **Gemma 4 (`D=512, 16×H32, G=8`)**, pushing into five overnight frontiers:
+We perform a clean-room SM 12.1 CUDA/TensorFold implementation (`17/17` `pytest` theorem checks passing; `0` register spills on hot decode kernels; `0` PPS duplicates) and run the first **4-generation (Stock vs. V2 vs. V3 vs. V7.1)** live audit across **Inkling-2-Mini-Derisked (`NoPE, D=128`)**, **nvidia/Qwen3.8-27B-NVFP4 (`pRoPE=0.25, D=256, G=6`)**, and **Gemma 4 (`D=512, 16×H32, G=8`)**, pushing into five systems frontiers:
 
 - **True Native 1M Context (`818,441` Real Tokens) on Inkling-2-Mini:** Full-SVD balanced-PCA `v7.1 planes` sustains **`21.96 / 21.88 tok/s`** (`~4×` Stock 1M, only **`-15.1%`** speed drop across **`63.4×`** context expansion!) with **`100%` verbatim PASS** on both NIAH-1 (`ZX-1024-7492` @ `164k`) and Multi-3 (`3/3` @ `123k / 410k / 696k`). In Compact-Ring mode (`q43`), native 1M boots in **`29.56 GiB` TensorFold VRAM** (**strictly `< 30 GiB`**, `2.74 GiB` smaller than V2 Compact-1M) at `21.98 tok/s` — while exposing why `q43` chronological pages slip on trailing digits at `409k–818k` where `planes` + balanced PCA succeeds.
 - **Half-Million-Token (`491.3k`) 27B Speculative MTP on Qwen3.8-27B (`44/44` LIVE PASS, `27/44` BIT-EXACT SHA-256!):** Across `16k / 128k / 249.3k` (`planes`, `full_q4`, `q43`, `bf16`, `cap34=1`) and **`512K` YaRN (`491,319` real tokens, `2×` beyond native `262k`)**, `v7.1 planes` delivers **`10.32 / 10.35 tok/s`** No-MTP (**`2.28×`** vs. Stock `4.54 tok/s`, **bit-exact Multi-3 SHA `bcc518050b69`** at half a million tokens; only **`10.7%`** drop across `42.1×` context!) and **`18.87 / 20.60 tok/s`** with Built-in MTP (**`2.08×–2.21×`** vs. Stock+MTP `9.09 / 9.31` — **literally faster at `491.3k` than Stock BF16+MTP at `92.6k` (`18.67 / 20.58 tok/s`)!**). At `249k`, `v7.1 planes` + MTP (`21.02 / 23.53 tok/s`) beats Stock, V2, and V3 simultaneously with `100%` bit-exact Multi-3 fidelity.
@@ -135,7 +135,7 @@ flowchart LR
 
 ### 4.3 SM 12.1 Kernel Scaling Up to `1,048,576` (`1M`) Tokens: Inkling-2, Qwen3.8, & Gemma 4 `D=512`
 
-![Overnight Frontiers — 1M Speculative & D=512 Kernel Scaling, Equal-Byte Fidelity, and Top-1 Margin Stability](figures/v71_frontiers_and_pareto.png)
+![Systems Frontiers — 1M Speculative & D=512 Kernel Scaling, Equal-Byte Fidelity, and Top-1 Margin Stability](figures/v71_frontiers_and_pareto.png)
 
 #### Qwen3.8-27B 16-Layer SM 12.1 Speculative Kernel Scaling (`results/qwen38_v71_kernel_microbench.json`, `0` duplicates, `0` spills)
 
@@ -161,7 +161,7 @@ flowchart LR
 
 ---
 
-## 5. Overnight Frontiers: Fidelity Audits, Instant 1M NVMe Reload, & Honest Prefill Diagnosis
+## 5. Systems Frontiers: Fidelity Audits, Instant 1M NVMe Reload, & Honest Prefill Diagnosis
 
 ### 5.1 Live `64k` Equal-Byte Hierarchy & Exact Full-Vocab Top-1 Margin / KL Audit
 
@@ -218,5 +218,5 @@ Across four generations of live SM 12.1 silicon testing, **Flat Inference v7.1**
 1. **`planes` + Balanced PCA (`cap34=0`) is the clear quality-speed-compression sweet spot:** It delivers **100% verbatim native `1M` (`818.4k`) recall** on Inkling-2-Mini (`21.96 tok/s`), **`44/44` PASS (`27/44` bit-exact)** through **`512K` YaRN (`491.3k`)** on Qwen3.8-27B (`18.9 / 20.6 tok/s` MTP — faster than Stock at `128k`!), **`113×–159×`** 1M kernel speedup on Gemma 4 `D=512`, and **`0/55` (`0.00%`) Top-1 flips** for all margins $\gamma \ge 0.2$.
 2. **Honest remaining gaps:** (a) Combining **Compact-Ring `< 30 GiB` VRAM** with **`planes` + periodic balanced-PCA re-clustering** (replacing `q43` chronological pages) is needed to get *both* `< 35 GiB` VRAM *and* `100%` verbatim `1M` recall simultaneously; (b) **Tensor-Core MMA tiling** is required for v7.2 sparse prefill to beat FlashAttention TTFT; and (c) `v7.3` NVMe bank persistence already makes `1M`-token warm sessions essentially instantaneous (**`752.8 ms`**, **`1,862×`** faster than recompute!).
 
-### Reproducibility & Staged Repository
-All clean-room Python/NumPy v7.1 modules (`src/flat_v71/`, `17/17` `pytest`), SM 12.1 CUDA kernels (`tensorfold_inkling2_v71.cu`, `tensorfold_qwen38_v71.cu`), unified opt-in TensorFold v7.1 patch (`patches/tensorfold_v71_all_models.patch`), Gemma 4 `D=512` & Margin/KL audit scripts, launchers, and all raw unmodified JSON logs are staged in this repository ([github.com/ZackSample/flat-inference-v71-gb10](https://github.com/ZackSample/flat-inference-v71-gb10)).
+### Reproducibility & Repository
+All clean-room Python/NumPy v7.1 modules (`src/flat_v71/`, `17/17` `pytest`), SM 12.1 CUDA kernels (`tensorfold_inkling2_v71.cu`, `tensorfold_qwen38_v71.cu`), unified opt-in TensorFold v7.1 patch (`patches/tensorfold_v71_all_models.patch`), Gemma 4 `D=512` & Margin/KL audit scripts, launchers, and all raw unmodified JSON logs are published in this repository ([github.com/ZackSample/flat-inference-v71-gb10](https://github.com/ZackSample/flat-inference-v71-gb10)).

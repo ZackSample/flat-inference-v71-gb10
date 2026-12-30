@@ -1,4 +1,4 @@
-# Flat Beyond the Box: Independent Dual-Spark Audit of Flat Inference v7.1 & Overnight Frontiers
+# Flat Beyond the Box: Independent Dual-Spark Audit of Flat Inference v7.1 & Systems Frontiers
 
 **4-Generation Comparison (Stock vs. V2 vs. V3 vs. V7.1), True Native 1M Context, 512K 27B Speculative MTP, Instant NVMe KV Reload, and Top-1 Margin Stability on NVIDIA GB10 (SM 12.1)**
 
@@ -13,7 +13,7 @@
 
 ## Overview
 
-Because Zenodo Paper #1's companion repository (`github.com/sfourdrinier/flat-inference`) was still private at audit time, this repository provides a **clean-room independent implementation** and **dual-DGX-Spark (NVIDIA GB10, SM 12.1)** live stress test of **Stéphane Fourdrinier's Flat Inference v7.1** (`DOI: 10.5281/zenodo.25772344`) inside TensorFold (Zig 0.17 / CUDA 13.0) — comparing **Stock Dense vs. V2 vs. V3 vs. V7.1** across **Inkling-2-Mini-Derisked**, **nvidia/Qwen3.8-27B-NVFP4**, and **Gemma 4 `D=512`** while exploring five overnight frontiers.
+Because Zenodo Paper #1's companion repository (`github.com/sfourdrinier/flat-inference`) was still private at audit time, this repository provides a **clean-room independent implementation** and **dual-DGX-Spark (NVIDIA GB10, SM 12.1)** live stress test of **Stéphane Fourdrinier's Flat Inference v7.1** (`DOI: 10.5281/zenodo.25772344`) inside TensorFold (Zig 0.17 / CUDA 13.0) — comparing **Stock Dense vs. V2 vs. V3 vs. V7.1** across **Inkling-2-Mini-Derisked**, **nvidia/Qwen3.8-27B-NVFP4**, and **Gemma 4 `D=512`** while exploring five systems frontiers.
 
 ## Headline Measured Results (Dual NVIDIA DGX Spark GB10, SM 12.1)
 
@@ -27,7 +27,7 @@ Because Zenodo Paper #1's companion repository (`github.com/sfourdrinier/flat-in
 | **Qwen3.8 & Gemma 4 `D=512` 1M Kernels** | `1,048,576` tokens | `1,130–5,624 ms` / `4,000 ms` | — | **`29.5–111.7 ms` / `10.9–25.2 ms`** | **`38.2×–50.3×`** (Qwen3.8) · **`113×–159×`** (Gemma 4 `D=512`)! |
 | **Top-1 Margin & Live `64k` Fidelity Audit** | `V=4096` (`10%`) & live `64k` | Baseline | — | **`0/26` & `0/29` flips ($\gamma \ge 0.2$)** | **`0.00009 nats` KL (`62×–182×` < `q43`), `97.1%` live prefix (`2/3` bit-exact)** |
 
-![Overnight Frontiers — 1M Speculative & D=512 Kernel Scaling, Equal-Byte Fidelity, and Top-1 Margin Stability](figures/v71_frontiers_and_pareto.png)
+![Systems Frontiers — 1M Speculative & D=512 Kernel Scaling, Equal-Byte Fidelity, and Top-1 Margin Stability](figures/v71_frontiers_and_pareto.png)
 
 ---
 
@@ -81,4 +81,4 @@ zig build -Doptimize=ReleaseFast -Dcuda-arch=sm_121
 
 - **Original Flat Inference (v1):** Parzival (`@whyarethis`, [project89.org](https://project89.org))
 - **v3 (*V2*), v6 (*V3*), & Zenodo Flat Inference v7.1 (`DOI: 10.5281/zenodo.25772344`):** Stéphane Fourdrinier (`@SFourdrinier`, [heartstudio.ai](https://heartstudio.ai))
-- **Clean-Room SM 12.1 CUDA/TensorFold Implementation, 4-Gen Dual-Spark Audit & Overnight Frontiers:** Zack Sample (`@ZackSample`, [samsoft.gg](https://samsoft.gg))
+- **Clean-Room SM 12.1 CUDA/TensorFold Implementation, 4-Gen Dual-Spark Audit & Systems Frontiers:** Zack Sample (`@ZackSample`, [samsoft.gg](https://samsoft.gg))
